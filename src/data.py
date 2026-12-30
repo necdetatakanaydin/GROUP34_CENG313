@@ -25,6 +25,14 @@ def make_text(frame):
     return "RULE: " + frame["rule"].fillna("") + " COMMENT: " + frame["body"].fillna("")
 
 
+def make_proposed_text(frame):
+    """Add subreddit context for the Assignment 2 model."""
+    body = frame["body"].fillna("").astype(str)
+    rule = frame["rule"].fillna("").astype(str)
+    subreddit = frame["subreddit"].fillna("").astype(str)
+    return "RULE: " + rule + " COMMENT: " + body + " SUBREDDIT: " + subreddit
+
+
 def heldout_split(frame, seed=42):
     """%20 stratified test; testteki yorumları eğitimden çıkar."""
     from sklearn.model_selection import train_test_split

@@ -1,7 +1,7 @@
 from sklearn.dummy import DummyClassifier
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import Pipeline
+from sklearn.pipeline import FeatureUnion, Pipeline
 
 
 def build_models():
@@ -17,6 +17,24 @@ def build_models():
             ("classifier", LogisticRegression(max_iter=1000, random_state=42)),
         ]),
     }
+
+
+def build_proposed_model():
+    """Combine word and character TF-IDF features for Assignment 2."""
+    features = FeatureUnion([
+        ("word", TfidfVectorizer(
+            analyzer="word", ngram_range=(1, 2), min_df=2,
+            max_features=30000, sublinear_tf=True,
+        )),
+        ("character", TfidfVectorizer(
+            analyzer="char_wb", ngram_range=(3, 5), min_df=2,
+            max_features=30000, sublinear_tf=True,
+        )),
+    ])
+    return Pipeline([
+        ("features", features),
+        ("classifier", LogisticRegression(C=2.0, max_iter=1500, random_state=42)),
+    ])
 
 
 def compare_models(development, seeds=(7, 21, 42)):

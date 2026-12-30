@@ -3,6 +3,9 @@
 **Course:** CENG313 — Introduction to Data Science  
 **Group:** 34
 
+**Project repository:** [ceng313-2026/GROUP34_CENG313](https://github.com/ceng313-2026/GROUP34_CENG313)  
+**Shared Colab:** [Group 34 notebook](https://colab.research.google.com/drive/1EiCsKMU84Mmgpvb7a2x8FNm7ajzNoT56?usp=sharing)
+
 We investigate whether a Reddit comment violates a specified community rule. Our project combines exploratory data analysis with simple text classification models and evaluates their predictions on a local held-out split.
 
 ## Team
@@ -11,6 +14,8 @@ We investigate whether a Reddit comment violates a specified community rule. Our
 |---|---|---|
 | Hacı Kerem Mermer | 23118080769 | [Keremmermer40](https://github.com/Keremmermer40) |
 | Necdet Atakan Aydın | 24118080793 | [necdetatakanaydin](https://github.com/necdetatakanaydin) |
+
+Add future contributors to this table with their name, student ID, and GitHub username.
 
 ## Problem and Data
 
@@ -70,6 +75,7 @@ Result files are available in [`submissions/`](submissions/):
 ├── requirements.txt
 ├── .gitignore
 ├── assignment1_eda_baseline.ipynb
+├── assignment2_solution.ipynb
 ├── src/
 │   ├── __init__.py
 │   ├── data.py
@@ -82,7 +88,8 @@ Result files are available in [`submissions/`](submissions/):
 │   ├── heldout_metrics.csv
 │   ├── heldout_per_rule.csv
 │   └── heldout_score.png
-└── train_baseline.py
+├── train_baseline.py
+└── train_proposed.py
 ```
 
 The notebook contains the analysis, explanations, plots, and final evaluation. Reusable functions are imported from `src/`. `train_baseline.py` retains the earlier exploratory comparison; it does not generate the notebook's separate held-out report.
@@ -111,6 +118,32 @@ Run all notebook cells in order. The notebook includes saved outputs and can als
 4. When the data-loading cell prompts you, upload `train.csv`, `test.csv`, and `sample_submission.csv` together.
 5. Run the remaining cells using a CPU runtime, then save the notebook with its outputs using **File → Download → Download .ipynb**.
 
-## Further Work
+## Assignment 2 — Proposed Solution
 
-Future experiments will investigate the use of example comments, alternative text representations, and evaluation on unseen rules or communities. These extensions will be developed for Assignment 2.
+The proposed model combines word unigram/bigram TF-IDF and character 3–5-gram TF-IDF in one feature space, then fits Logistic Regression. Character features can represent spelling variations and partial tokens, while word features preserve terms and phrases. The input also includes the subreddit field. The notebook compares this model with all Assignment 1 references (Dummy, word-only, and character-only) using the same grouped 80/20 split and metrics.
+
+On the grouped validation split (`random_state=42`, 1,622 training rows and 407 validation rows), the proposed model had the highest mean per-rule ROC-AUC. Compared with the strongest Assignment 1 validation reference, character TF-IDF, it improved mean per-rule ROC-AUC from 0.8419 to 0.8497, overall ROC-AUC from 0.8602 to 0.8648, accuracy from 0.7617 to 0.7789, and F1 from 0.7728 to 0.7837. The per-rule change was mixed: AUC increased from 0.7683 to 0.8023 for “No legal advice” and decreased from 0.9155 to 0.8971 for “No Advertising.” The improvement in the average therefore does not mean the model improved on every rule.
+
+| Model | Mean per-rule ROC-AUC | Overall ROC-AUC | Accuracy | F1 |
+|---|---:|---:|---:|---:|
+| Dummy class prior | 0.5000 | 0.5000 | 0.4816 | 0.6501 |
+| Word TF-IDF | 0.8291 | 0.8459 | 0.7494 | 0.7571 |
+| Character TF-IDF | 0.8419 | 0.8602 | 0.7617 | 0.7728 |
+| Word + character TF-IDF (proposed) | **0.8497** | **0.8648** | **0.7789** | **0.7837** |
+
+Run the comparison and create a prediction CSV for the provided sample test data with:
+
+```powershell
+.\.venv\Scripts\python.exe train_proposed.py
+```
+
+The results are written under the ignored `outputs/` directory. The generated CSV is not an official Kaggle submission. Record the observed comparison and interpretation in `assignment2_solution.ipynb`; do not claim an improvement until the notebook has been run.
+
+## Progress Log
+
+- 21 October 2026: Initial EDA and baseline project structure prepared.
+- 30 December 2026: Assignment 2 model, notebook, and comparison script added; shared repository and Colab links recorded.
+
+## Kaggle Submission History
+
+No official Kaggle submission score is recorded in this README. If a submission is made, add its date, model/version, and the score reported by Kaggle.
